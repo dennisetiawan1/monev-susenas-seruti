@@ -55,9 +55,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/data-dsrt/update', [DataDsrtController::class, 'update'])->name('data_dsrt.update');
     Route::post('/data-dsrt/update-inline', [DataDsrtController::class, 'updateInline'])->name('data_dsrt.update_inline');
     Route::put('/petugas-entry/{kode}', [PetugasEntryController::class, 'update'])
-    ->name('petugas_entry.update');
+        ->name('petugas_entry.update');
     Route::put('/petugas-lapangan/{kode}', [PetugasLapanganController::class, 'update'])
-    ->name('petugas_lapangan.update');
+        ->name('petugas_lapangan.update');
 
     // Delete Routes
     Route::post('/petugas-lapangan/delete-bulk', [PetugasLapanganController::class, 'deleteBulk'])->name('petugas_lapangan.delete_bulk');
@@ -68,6 +68,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/data-dssls/delete-all', [DataDsslsController::class, 'deleteAll'])->name('data_dssls.delete_all');
     Route::post('/data-dsrt/delete-bulk', [DataDsrtController::class, 'deleteBulk'])->name('data_dsrt.delete_bulk');
     Route::post('/data-dsrt/delete-all', [DataDsrtController::class, 'deleteAll'])->name('data_dsrt.delete_all');
+    Route::post('/data-dsrt/reset-progress', [DataDsrtController::class, 'resetProgress'])->name('data_dsrt.reset_progress');
 
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });

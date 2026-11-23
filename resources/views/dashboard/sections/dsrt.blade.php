@@ -149,9 +149,14 @@
                                 <i class="fa-solid fa-trash-can mr-1.5"></i>Hapus Terpilih
                             </button>
                             <button type="button"
+                                onclick="resetProgress('{{ $prefix }}-dsrt', '{{ $prefix }}')"
+                                class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-md text-xs font-bold transition-all shadow-sm whitespace-nowrap">
+                                <i class="fa-solid fa-eraser mr-1.5"></i>Reset Progres
+                            </button>
+                            <button type="button"
                                 onclick="deleteAll('dsrt', '{{ $prefix }}-dsrt', '{{ $prefix }}')"
                                 class="bg-red-800 hover:bg-red-900 text-white px-3 py-1.5 rounded-md text-xs font-bold transition-all shadow-sm whitespace-nowrap">
-                                <i class="fa-solid fa-dumpster mr-1.5"></i>Reset {{ ucfirst($prefix) }}
+                                <i class="fa-solid fa-dumpster mr-1.5"></i>Hapus Seluruh Data
                             </button>
                         </div>
                     @endif

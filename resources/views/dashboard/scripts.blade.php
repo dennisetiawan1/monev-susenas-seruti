@@ -514,6 +514,33 @@
             });
         }
 
+        function resetProgress(section, program) {
+            var label = program.charAt(0).toUpperCase() + program.slice(1);
+            Swal.fire({
+                title: 'Reset progres ' + label + '?',
+                text: 'Semua centang ceklis dan isian (R203, R301, R407, R503, catatan) akan dikosongkan. Data baris dan penugasan petugas tidak dihapus.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#f59e0b',
+                confirmButtonText: 'Ya, Reset Progres'
+            }).then(function(r) {
+                if (!r.isConfirmed) return;
+                $.post('/data-dsrt/reset-progress', {
+                    program: program
+                }, function(res) {
+                    if (res.success) {
+                        Swal.fire('Berhasil', res.message, 'success');
+                        reloadTable(section);
+                    } else {
+                        Swal.fire('Error', res.message || 'Gagal mereset progres', 'error');
+                    }
+                }).fail(function(xhr) {
+                    Swal.fire('Error', (xhr.responseJSON && xhr.responseJSON.message) ||
+                        'Terjadi kesalahan sistem', 'error');
+                });
+            });
+        }
+
         // ── Column Definitions ───────────────────────────────────────────────────────
 
         function lapanganColumns() {

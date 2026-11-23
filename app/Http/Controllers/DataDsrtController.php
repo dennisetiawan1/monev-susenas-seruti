@@ -246,4 +246,41 @@ class DataDsrtController extends Controller
             'message' => $count . ' data DSRT ' . ucfirst($program) . ' berhasil dihapus',
         ]);
     }
+    public function resetProgress(Request $request)
+    {
+        if (!auth()->user()->isSuperAdmin()) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak. Hanya Super Admin yang dapat mereset progres DSRT.'], 403);
+        }
+
+        $request->validate([
+            'program' => 'required|in:susenas,seruti',
+        ]);
+
+        $program = $request->input('program');
+
+        $count = DataDsrt::forProgram($program)->update([
+            'ceklis_lap'               => false,
+            'waktu_ceklis_lap'         => null,
+            'ceklis_sosial'            => false,
+            'waktu_ceklis_sosial'      => null,
+            'ceklis_ipds'              => false,
+            'waktu_ceklis_ipds'        => null,
+            'ceklis_pemeriksaan'       => false,
+            'waktu_ceklis_pemeriksaan' => null,
+            'r203_kor'                 => null,
+            'r203_kp'                  => null,
+            'r301_jumlah_art'          => null,
+            'r304_vsen26kp'            => null,
+            'r305_vsen26kp'            => null,
+            'blok_catatan_kor'         => null,
+            'blok_catatan_kp'          => null,
+        ]);
+
+        Cache::forget('count_data_dsrt');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Progres ' . $count . ' data DSRT ' . ucfirst($program) . ' berhasil direset',
+        ]);
+    }
 }
