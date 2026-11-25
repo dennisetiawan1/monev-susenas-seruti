@@ -456,6 +456,15 @@
             entry: '#selectAllEntry'
         };
 
+        function commitRow(row, rd) {
+            var el = document.activeElement;
+            if (el && el !== document.body) {
+                $(el).data('done', true); // beri tanda agar handler blur tidak ikut campur
+                el.blur(); // lepas fokus sekarang, sebelum DataTables menggambar ulang
+            }
+            row.data(rd);
+        }
+
         function reloadTable(section) {
             if (dataTables[section]) {
                 dataTables[section].ajax.reload(null, false);
@@ -465,6 +474,9 @@
 
         function deleteSelected(type, section) {
             section = section || type;
+            // 'susenas-dsrt' -> 'susenas'. Untuk lapangan/entry (section == type) dikosongkan.
+            var program = section !== type ? section.split('-')[0] : '';
+
             var ids = [];
             $('#dt-' + section + ' .row-' + type + '-checkbox:checked').each(function() {
                 ids.push($(this).val());
@@ -481,13 +493,18 @@
                 confirmButtonColor: '#ef4444',
                 confirmButtonText: 'Ya, Hapus!'
             }).then(function(r) {
-                if (r.isConfirmed) $.post(deleteUrlMap[type] + '/delete-bulk', {
-                    ids: ids
+                if (!r.isConfirmed) return;
+                $.post(deleteUrlMap[type] + '/delete-bulk', {
+                    ids: ids,
+                    program: program
                 }, function(res) {
                     if (res.success) {
                         Swal.fire('Terhapus!', res.message, 'success');
                         reloadTable(section);
                     }
+                }).fail(function(xhr) {
+                    var msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menghapus data';
+                    Swal.fire('Error', msg, 'error');
                 });
             });
         }
@@ -518,7 +535,7 @@
             var label = program.charAt(0).toUpperCase() + program.slice(1);
             Swal.fire({
                 title: 'Reset progres ' + label + '?',
-                text: 'Semua centang ceklis dan isian (R203, R301, R407, R503, catatan) akan dikosongkan. Data baris dan penugasan petugas tidak dihapus.',
+                text: 'Semua centang ceklis dan isian (R203, R301, R407, R503, catatan) akan dikosongkan.',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#f59e0b',
@@ -1479,7 +1496,32 @@
                 initServerTable(section);
             });
 
-            // ── Inline: petugas dropdown ─────────────────────────────────────────────
+            // ── Inline editing: satu blok untuk petugas, enum, bool, angka, dan ceklis ──
+
+            function openPicker(el) {
+                el.focus();
+                try {
+                    el.showPicker();
+                } catch (e) {
+                    el.dispatchEvent(new MouseEvent('mousedown', {
+                        bubbles: true,
+                        cancelable: true,
+                        view: window
+                    }));
+                }
+            }
+
+            // Gambar ulang satu baris dengan aman: lepas fokus dulu, lalu redraw setelah event selesai.
+            function commitRow(row, rd, $editor) {
+                if ($editor) $editor.data('done', true);
+                var el = document.activeElement;
+                if (el && el !== document.body && $(el).closest('td').length) el.blur();
+                setTimeout(function() {
+                    row.data(rd);
+                }, 0);
+            }
+
+            // Petugas (PPL, PML, Susenas, Seruti, Entry)
             $(document).on('click', '.petugas-inline-trigger', function() {
                 var $btn = $(this),
                     type = $btn.data('type'),
@@ -1489,49 +1531,58 @@
                 withPetugasOptions(function(options) {
                     var rowData = row.data(),
                         cfg = petugasConfig(field);
-                    var selected = rowData[field] || '';
-                    var selectClass = type === 'dssls' ? 'petugas-dssls-update' :
-                        'petugas-dsrt-update';
-                    var html = '<select class="' + selectClass +
-                        ' inline-petugas-select text-[10px] font-bold bg-white/50 border-white/60 rounded-xl px-2 py-1 w-full focus:ring-bps-orange"' +
+                    var html =
+                        '<select class="inline-petugas-select text-[10px] font-bold bg-white/50 border-white/60 rounded-xl px-2 py-1 w-full focus:ring-bps-orange"' +
                         ' data-id="' + escapeHtml(rowData.id) + '" data-type="' + escapeHtml(type) +
-                        '" data-field="' + escapeHtml(field) + '" data-selected="' + escapeHtml(
-                            selected) + '">' +
+                        '" data-field="' + escapeHtml(field) + '">' +
                         buildOptionsHtml(options[cfg.key] || [], cfg.label) + '</select>';
                     var $cell = $btn.closest('td');
                     $cell.html(html);
                     var sel = $cell.find('select')[0];
-                    sel.value = selected;
-                    sel.focus();
-                    try {
-                        sel.showPicker();
-                    } catch (e) {
-                        sel.dispatchEvent(new MouseEvent('mousedown', {
-                            bubbles: true,
-                            cancelable: true,
-                            view: window
-                        }));
-                    }
+                    sel.value = rowData[field] || '';
+                    openPicker(sel);
                 });
             });
 
-            $(document).on('blur', '.inline-petugas-select', function() {
+            $(document).on('change', '.inline-petugas-select', function() {
                 var $s = $(this),
+                    val = $s.val(),
+                    field = $s.data('field'),
                     type = $s.data('type'),
-                    field = $s.data('field');
+                    id = $s.data('id');
+                var text = val ? $s.find('option:selected').text() : null;
                 var row = dataTableRow($s, type);
-                if (row) $s.closest('td').html(renderPetugasCell(row.data(), field, type));
+                $s.data('saving', true).css('opacity', '0.5');
+                $.post('/data-' + type + '/update-inline', {
+                    id: id,
+                    field: field,
+                    value: val
+                }, function(res) {
+                    if (!res.success) {
+                        Swal.fire('Error', res.message || 'Gagal menyimpan petugas', 'error');
+                        if (row) commitRow(row, row.data(), $s);
+                        return;
+                    }
+                    if (row) {
+                        var rd = row.data();
+                        rd[field] = val;
+                        rd[field + '_nama'] = text;
+                        commitRow(row, rd, $s);
+                    }
+                }).fail(function() {
+                    Swal.fire('Error', 'Terjadi kesalahan sistem', 'error');
+                    if (row) commitRow(row, row.data(), $s);
+                });
             });
 
-            // ── Inline: enum dropdown ────────────────────────────────────────────────
+            // Enum (R203)
             $(document).on('click', '.enum-inline-trigger', function() {
                 if (isAdminIpds) return;
                 var $btn = $(this),
                     field = $btn.data('field');
                 var row = dataTableRow($btn, 'dsrt');
                 if (!row) return;
-                var rowData = row.data(),
-                    selected = rowData[field] || '';
+                var rowData = row.data();
                 var opts = '<option value="">-- Pilih Status --</option>';
                 r203StatusOptions.forEach(function(o) {
                     opts += '<option value="' + o.kode + '">' + o.nama + '</option>';
@@ -1543,17 +1594,8 @@
                 var $cell = $btn.closest('td');
                 $cell.html(html);
                 var sel = $cell.find('select')[0];
-                sel.value = selected;
-                sel.focus();
-                try {
-                    sel.showPicker();
-                } catch (e) {
-                    sel.dispatchEvent(new MouseEvent('mousedown', {
-                        bubbles: true,
-                        cancelable: true,
-                        view: window
-                    }));
-                }
+                sel.value = rowData[field] || '';
+                openPicker(sel);
             });
 
             $(document).on('change', '.inline-enum-select', function() {
@@ -1562,7 +1604,7 @@
                     id = $s.data('id'),
                     field = $s.data('field');
                 var row = dataTableRow($s, 'dsrt');
-                $s.css('opacity', '0.5');
+                $s.data('saving', true).css('opacity', '0.5');
                 $.post('/data-dsrt/update-inline', {
                     id: id,
                     field: field,
@@ -1570,28 +1612,21 @@
                 }, function(res) {
                     if (!res.success) {
                         Swal.fire('Error', res.message || 'Gagal menyimpan data', 'error');
+                        if (row) commitRow(row, row.data(), $s);
                         return;
                     }
                     if (row) {
                         var rd = row.data();
                         rd[field] = val;
-                        row.data(rd);
-                        $s.closest('td').html(renderEnumCell(rd, field, false));
+                        commitRow(row, rd, $s);
                     }
                 }).fail(function() {
                     Swal.fire('Error', 'Koneksi error', 'error');
-                    if (row) $s.closest('td').html(renderEnumCell(row.data(), field, false));
+                    if (row) commitRow(row, row.data(), $s);
                 });
             });
 
-            $(document).on('blur', '.inline-enum-select', function() {
-                var $s = $(this),
-                    field = $s.data('field'),
-                    row = dataTableRow($s, 'dsrt');
-                if (row) $s.closest('td').html(renderEnumCell(row.data(), field, false));
-            });
-
-            // ── Inline: bool dropdown ────────────────────────────────────────────────
+            // Bool (Ya/Tidak)
             $(document).on('click', '.bool-inline-trigger', function() {
                 if (isAdminIpds) return;
                 var $btn = $(this),
@@ -1609,16 +1644,7 @@
                 $cell.html(html);
                 var sel = $cell.find('select')[0];
                 sel.value = val;
-                sel.focus();
-                try {
-                    sel.showPicker();
-                } catch (e) {
-                    sel.dispatchEvent(new MouseEvent('mousedown', {
-                        bubbles: true,
-                        cancelable: true,
-                        view: window
-                    }));
-                }
+                openPicker(sel);
             });
 
             $(document).on('change', '.inline-bool-select', function() {
@@ -1627,7 +1653,7 @@
                     id = $s.data('id'),
                     field = $s.data('field');
                 var row = dataTableRow($s, 'dsrt');
-                $s.css('opacity', '0.5');
+                $s.data('saving', true).css('opacity', '0.5');
                 $.post('/data-dsrt/update-inline', {
                     id: id,
                     field: field,
@@ -1635,32 +1661,35 @@
                 }, function(res) {
                     if (!res.success) {
                         Swal.fire('Error', res.message || 'Gagal menyimpan data', 'error');
+                        if (row) commitRow(row, row.data(), $s);
                         return;
                     }
                     if (row) {
                         var rd = row.data();
                         rd[field] = val === '' ? null : (val === '1');
-                        row.data(rd);
-                        $s.closest('td').html(renderBoolCell(rd, field, false));
+                        commitRow(row, rd, $s);
                     }
                 }).fail(function() {
                     Swal.fire('Error', 'Koneksi error', 'error');
-                    if (row) $s.closest('td').html(renderBoolCell(row.data(), field, false));
+                    if (row) commitRow(row, row.data(), $s);
                 });
             });
 
-            $(document).on('blur', '.inline-bool-select', function() {
-                var $s = $(this),
-                    field = $s.data('field'),
-                    row = dataTableRow($s, 'dsrt');
-                if (row) $s.closest('td').html(renderBoolCell(row.data(), field, false));
+            // Batal tanpa mengubah (klik di luar saat dropdown terbuka)
+            $(document).on('blur', '.inline-petugas-select, .inline-enum-select, .inline-bool-select', function() {
+                var $el = $(this);
+                setTimeout(function() {
+                    if ($el.data('done') || $el.data('saving') || !document.body.contains($el[0]))
+                        return;
+                    var row = dataTableRow($el);
+                    if (row) commitRow(row, row.data(), $el);
+                }, 0);
             });
 
-            // ── Inline: int input ────────────────────────────────────────────────────
+            // Angka
             $(document).on('click', '.int-inline-trigger', function() {
                 var $div = $(this),
                     type = $div.data('type') || 'dsrt';
-                // adminipds tidak boleh edit int di dsrt
                 if (isAdminIpds && type === 'dsrt') return;
                 var field = $div.data('field'),
                     id = $div.data('id'),
@@ -1668,8 +1697,8 @@
                 var html =
                     '<input type="number" class="inline-int-input text-xs font-semibold text-bps-dark bg-white border border-gray-300 rounded-lg px-2 py-1 w-full max-w-[80px] focus:ring-1 focus:ring-bps-orange focus:border-bps-orange"' +
                     ' data-id="' + escapeHtml(id) + '" data-field="' + escapeHtml(field) + '" data-type="' +
-                    escapeHtml(type) + '" data-original-value="' + escapeHtml(value) + '" value="' +
-                    escapeHtml(value) + '">';
+                    escapeHtml(type) +
+                    '" data-original-value="' + escapeHtml(value) + '" value="' + escapeHtml(value) + '">';
                 var $cell = $div.closest('td');
                 $cell.html(html);
                 var inp = $cell.find('input')[0];
@@ -1678,15 +1707,16 @@
             });
 
             function saveIntField($input) {
-                if ($input.data('saving')) return;
+                if ($input.data('saving') || $input.data('done')) return;
                 $input.data('saving', true);
                 var value = $input.val(),
                     id = $input.data('id'),
                     field = $input.data('field'),
                     type = $input.data('type') || 'dsrt';
                 var row = dataTableRow($input, type);
+
                 if (value === String($input.data('original-value'))) {
-                    if (row) $input.closest('td').html(renderIntCell(row.data(), field, type, false));
+                    if (row) commitRow(row, row.data(), $input);
                     return;
                 }
                 $input.css('opacity', '0.5');
@@ -1697,18 +1727,17 @@
                 }, function(res) {
                     if (!res.success) {
                         Swal.fire('Error', res.message || 'Gagal menyimpan data', 'error');
-                        if (row) $input.closest('td').html(renderIntCell(row.data(), field, type, false));
+                        if (row) commitRow(row, row.data(), $input);
                         return;
                     }
                     if (row) {
                         var rd = row.data();
                         rd[field] = value === '' ? null : value;
-                        row.data(rd);
-                        $input.closest('td').html(renderIntCell(rd, field, type, false));
+                        commitRow(row, rd, $input);
                     }
                 }).fail(function() {
                     Swal.fire('Error', 'Koneksi error', 'error');
-                    if (row) $input.closest('td').html(renderIntCell(row.data(), field, type, false));
+                    if (row) commitRow(row, row.data(), $input);
                 });
             }
 
@@ -1720,6 +1749,37 @@
             });
             $(document).on('blur', '.inline-int-input', function() {
                 saveIntField($(this));
+            });
+
+            // Ceklis
+            $(document).on('change', '.ceklis-toggle', function() {
+                var $cb = $(this),
+                    isChecked = $cb.is(':checked') ? 1 : 0;
+                var id = $cb.data('id'),
+                    type = $cb.data('type'),
+                    field = $cb.data('field');
+                var row = dataTableRow($cb, type);
+                $cb.parent().css('opacity', '0.5');
+                $.post('/data-' + type + '/toggle-ceklis', {
+                    id: id,
+                    field: field,
+                    state: isChecked
+                }, function(res) {
+                    if (!res.success) {
+                        Swal.fire('Error', 'Gagal update status ceklis', 'error');
+                        if (row) commitRow(row, row.data(), $cb);
+                        return;
+                    }
+                    if (row) {
+                        var rd = row.data();
+                        rd[field] = Boolean(isChecked);
+                        rd['waktu_' + field] = res.timestamp || '';
+                        commitRow(row, rd, $cb);
+                    }
+                }).fail(function() {
+                    Swal.fire('Error', 'Terjadi kesalahan sistem', 'error');
+                    if (row) commitRow(row, row.data(), $cb);
+                });
             });
 
             // ── Select all checkboxes ────────────────────────────────────────────────

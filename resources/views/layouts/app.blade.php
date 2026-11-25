@@ -253,6 +253,18 @@
 </head>
 
 <body class="font-jakarta text-gray-700 overflow-x-hidden">
+    <div id="loading-overlay" style="display:none"
+        class="fixed inset-0 z-[200] bg-white/40 backdrop-blur-sm items-center justify-center">
+        <div class="glass rounded-full px-6 py-3 shadow-xl flex items-center gap-3"
+            style="background: rgba(255,255,255,0.85);">
+            <div class="flex items-center justify-center space-x-1.5">
+                <div class="w-2.5 h-2.5 bg-[#FF8C00] rounded-full animate-bounce" style="animation-delay:-0.3s"></div>
+                <div class="w-2.5 h-2.5 bg-[#FF8C00] rounded-full animate-bounce" style="animation-delay:-0.15s"></div>
+                <div class="w-2.5 h-2.5 bg-[#FF8C00] rounded-full animate-bounce"></div>
+            </div>
+            <span id="loading-text" class="text-xs font-bold text-gray-600">Mengunggah dan memproses data...</span>
+        </div>
+    </div>
     <!-- Decorative Background Blobs -->
     <div class="bg-blobs">
         <div class="blob bg-bps-orange w-[500px] h-[500px] top-[-10%] left-[-10%]"></div>
@@ -476,6 +488,23 @@
         $('#sidebar-toggle').on('click', function() {
             $('#sidebar').toggleClass('-translate-x-full');
         });
+
+        // Loading untuk form upload (import Excel)
+        $(document).on('submit', 'form[enctype="multipart/form-data"]', function() {
+            var $form = $(this);
+            $('#loading-text').text($form.data('loading-text') || 'Mengunggah dan memproses data...');
+            $('#loading-overlay').css('display', 'flex');
+            $form.find('button[type="submit"]').prop('disabled', true).addClass('opacity-60 cursor-not-allowed');
+        });
+
+        $(window).on('pageshow', function(e) {
+            if (e.originalEvent && e.originalEvent.persisted) {
+                $('#loading-overlay').hide();
+                $('form[enctype="multipart/form-data"] button[type="submit"]')
+                    .prop('disabled', false).removeClass('opacity-60 cursor-not-allowed');
+            }
+        });
+
 
         function toggleMenuGroup(key) {
             var $g = $('.menu-group[data-group="' + key + '"]');

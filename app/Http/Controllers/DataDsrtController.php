@@ -274,6 +274,10 @@ class DataDsrtController extends Controller
             'r305_vsen26kp'            => null,
             'blok_catatan_kor'         => null,
             'blok_catatan_kp'          => null,
+            'petugas_ppl'               => null,
+            'petugas_pml'               => null,
+            'petugas_susenas'           => null,
+            'petugas_seruti'            => null,
         ]);
 
         Cache::forget('count_data_dsrt');

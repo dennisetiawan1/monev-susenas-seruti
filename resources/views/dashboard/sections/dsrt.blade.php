@@ -156,7 +156,7 @@
                             <button type="button"
                                 onclick="deleteAll('dsrt', '{{ $prefix }}-dsrt', '{{ $prefix }}')"
                                 class="bg-red-800 hover:bg-red-900 text-white px-3 py-1.5 rounded-md text-xs font-bold transition-all shadow-sm whitespace-nowrap">
-                                <i class="fa-solid fa-dumpster mr-1.5"></i>Hapus Seluruh Data
+                                <i class="fa-solid fa-dumpster mr-1.5"></i>Hapus Semua Data
                             </button>
                         </div>
                     @endif
