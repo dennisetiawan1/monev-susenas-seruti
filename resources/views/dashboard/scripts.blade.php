@@ -803,6 +803,7 @@
         function dsrtColumns(cfg) {
             var cols = [];
             var ipdsReadOnly = isAdminIpds;
+            var isSeruti = cfg.program === 'seruti';
 
             if (isSuperAdmin) {
                 cols.push({
@@ -815,6 +816,7 @@
                     }
                 });
             }
+
             // ── Action button (semua role) ──
             cols.push({
                 data: null,
@@ -853,7 +855,6 @@
             });
 
             // ── Group 1: LAPANGAN s/d PML (soft orange) ──
-            // Ceklis Lapangan
             cols.push({
                 data: 'ceklis_lap',
                 className: 'text-center bg-orange-50/50 dark:bg-orange-950/12 border-b border-orange-200 dark:border-orange-800 border-l border-l-orange-200 dark:border-l-orange-800',
@@ -863,8 +864,8 @@
                 }
             });
 
-            // R203 KOR & R203 KP: superadmin & adminsosial
-            if (isSuperAdmin || isAdminSosial) {
+            // R203 KOR & R203 KP: hanya Seruti (superadmin & adminsosial)
+            if ((isSuperAdmin || isAdminSosial) && !isSeruti) {
                 cols.push({
                     data: 'r203_kor',
                     className: 'bg-orange-50/50 dark:bg-orange-950/12 border-b border-orange-200 dark:border-orange-800',
@@ -880,7 +881,7 @@
                 });
             }
 
-            // Petugas PPL & PML: superadmin & adminsosial
+            // Petugas PPL & PML: superadmin & adminsosial (Susenas dan Seruti)
             if (isSuperAdmin || isAdminSosial) {
                 cols.push({
                     data: 'petugas_ppl_nama',
@@ -899,7 +900,6 @@
             }
 
             // ── Group 2: SOSIAL s/d CATATAN KP (soft blue) ──
-            // Ceklis Sosial
             cols.push({
                 data: 'ceklis_sosial',
                 className: 'text-center bg-blue-50/50 dark:bg-blue-950/12 border-b border-blue-200 dark:border-blue-800 border-l border-l-blue-200 dark:border-l-blue-800',
@@ -909,8 +909,8 @@
                 }
             });
 
-            // Catatan KOR & Catatan KP: superadmin & adminsosial
-            if (isSuperAdmin || isAdminSosial) {
+            // Catatan KOR & Catatan KP: hanya Seruti (superadmin & adminsosial)
+            if ((isSuperAdmin || isAdminSosial) && !isSeruti) {
                 cols.push({
                     data: 'blok_catatan_kor',
                     className: 'bg-blue-50/50 dark:bg-blue-950/12 border-b border-blue-200 dark:border-blue-800',
@@ -927,7 +927,6 @@
             }
 
             // ── Group 3: PEMERIKSAAN s/d R305 (soft teal) ──
-            // Ceklis Pemeriksaan
             cols.push({
                 data: 'ceklis_pemeriksaan',
                 className: 'text-center bg-teal-50/50 dark:bg-teal-950/12 border-b border-teal-200 dark:border-teal-800 border-l border-l-teal-200 dark:border-l-teal-800',
@@ -937,8 +936,8 @@
                 }
             });
 
-            // R301 Jml ART, R304, R305: superadmin & adminsosial
-            if (isSuperAdmin || isAdminSosial) {
+            // R301 Jml ART, R407 (r304), R503 (r305): hanya Seruti (superadmin & adminsosial)
+            if ((isSuperAdmin || isAdminSosial) && !isSeruti) {
                 cols.push({
                     data: 'r301_jumlah_art',
                     className: 'bg-teal-50/50 dark:bg-teal-950/12 border-b border-teal-200 dark:border-teal-800',
@@ -960,8 +959,7 @@
                 });
             }
 
-            // ── Group 4: IPDS s/d SERUTI (soft purple) ──
-            // Ceklis IPDS
+            // ── Group 4: IPDS (soft purple) ──
             if (isSuperAdmin || isAdminIpds) {
                 cols.push({
                     data: 'ceklis_ipds',
@@ -972,8 +970,8 @@
                 });
             }
 
-            // Petugas Susenas & Seruti: superadmin & adminipds
-            if ((isSuperAdmin || isAdminIpds) && cfg.program !== 'seruti') {
+            // Petugas entri: Susenas di tab Susenas, Seruti di tab Seruti (superadmin & adminipds)
+            if ((isSuperAdmin || isAdminIpds) && !isSeruti) {
                 cols.push({
                     data: 'petugas_susenas_nama',
                     className: 'bg-purple-50/50 border-b border-purple-200',
@@ -982,7 +980,7 @@
                     }
                 });
             }
-            if ((isSuperAdmin || isAdminIpds) && cfg.program !== 'susenas') {
+            if ((isSuperAdmin || isAdminIpds) && isSeruti) {
                 cols.push({
                     data: 'petugas_seruti_nama',
                     className: 'bg-purple-50/50 border-b border-purple-200',

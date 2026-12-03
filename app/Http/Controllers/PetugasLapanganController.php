@@ -137,7 +137,7 @@ class PetugasLapanganController extends Controller
 
     public function deleteAll()
     {
-        PetugasLapangan::truncate();
+        PetugasLapangan::query()->delete();
 
         Cache::forget('dashboard_petugas_options');
         Cache::forget('count_petugas_lapangan');

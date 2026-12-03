@@ -357,6 +357,13 @@
                         <i class="fa-solid fa-user-pen w-6"></i>
                         <span class="font-medium">Petugas Entry Data</span>
                     </a>
+                    @if (Auth::user()->isSuperAdmin() || Auth::user()->isAdminIpds())
+                        <a href="{{ route('spj.index') }}"
+                            class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:text-white transition-all duration-300 {{ request()->routeIs('spj.*') ? 'bg-white/10 text-white' : '' }}">
+                            <i class="fa-solid fa-file-invoice-dollar w-6"></i>
+                            <span class="font-medium">SPJ Honor</span>
+                        </a>
+                    @endif
 
                     <hr class="border-white/10 my-2">
 
@@ -477,6 +484,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
+        var DASHBOARD_URL = '{{ url('/') }}';
         // Setup CSRF token for AJAX globally
         $.ajaxSetup({
             headers: {
@@ -524,12 +532,15 @@
 
         // Navigation Logic — lightweight, no fake clicks
         $('.sidebar-link').on('click', function(e) {
-            e.preventDefault();
             var section = $(this).data('section');
 
-            // Set hash so page refresh keeps this tab
-            window.location.hash = section;
+            // Bukan di dashboard (mis. halaman SPJ): buka dashboard lalu langsung ke tab itu
+            if (!$('#section-' + section).length) {
+                window.location.href = DASHBOARD_URL + '#' + section;
+                return;
+            }
 
+            e.preventDefault();
             // Update sidebar active state
             $('.sidebar-link').removeClass('active');
             $(this).addClass('active');

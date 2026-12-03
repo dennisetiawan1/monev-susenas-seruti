@@ -173,20 +173,22 @@
 
                     <th class="text-center">Lapangan</th>
                     @if ($isSuperAdmin || $isAdminSosial)
-                        <th>R203 KOR</th>
-                        <th>R203 KP</th>
+                        @if ($prefix !== 'seruti')
+                            <th>R203 KOR</th>
+                            <th>R203 KP</th>
+                        @endif
                         <th>PPL</th>
                         <th>PML</th>
                     @endif
 
                     <th class="text-center">Sosial</th>
-                    @if ($isSuperAdmin || $isAdminSosial)
+                    @if (($isSuperAdmin || $isAdminSosial) && $prefix !== 'seruti')
                         <th>Catatan KOR</th>
                         <th>Catatan KP</th>
                     @endif
 
                     <th class="text-center">Pemeriksaan</th>
-                    @if ($isSuperAdmin || $isAdminSosial)
+                    @if (($isSuperAdmin || $isAdminSosial) && $prefix !== 'seruti')
                         <th>R301(Jml ART)</th>
                         <th>R407(Jml ART 2-4 Thun)</th>
                         <th>R503(Jml ART kode 2)</th>
@@ -194,11 +196,10 @@
 
                     @if ($isSuperAdmin || $isAdminIpds)
                         <th class="text-center">IPDS</th>
-                        @if ($prefix !== 'seruti')
-                            <th>Susenas</th>
-                        @endif
-                        @if ($prefix !== 'susenas')
+                        @if ($prefix === 'seruti')
                             <th>Seruti</th>
+                        @else
+                            <th>Susenas</th>
                         @endif
                     @endif
                 </tr>

@@ -133,7 +133,7 @@ class PetugasEntryController extends Controller
 
     public function deleteAll()
     {
-        PetugasEntry::truncate();
+        PetugasEntry::query()->delete();
 
         Cache::forget('dashboard_petugas_options');
         Cache::forget('count_petugas_entry');

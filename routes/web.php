@@ -8,6 +8,7 @@ use App\Http\Controllers\DataDsrtController;
 use App\Http\Controllers\DashboardController;
 
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\SpjController; 
 
 // Guest Routes
 Route::middleware('guest')->group(function () {
@@ -24,6 +25,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/datatable/dsrt', [DashboardController::class, 'datatableDsrt'])->name('dashboard.datatable_dsrt');
     Route::get('/dashboard/petugas-options', [DashboardController::class, 'petugasOptions'])->name('dashboard.petugas_options');
     Route::get('/dashboard/summary', [DashboardController::class, 'summaryData'])->name('dashboard.summary');
+    Route::get('/spj', [SpjController::class, 'index'])->name('spj.index');
+    Route::post('/spj/rekap', [SpjController::class, 'rekap'])->name('spj.rekap');
+
     Route::post('/import-petugas-lapangan', [PetugasLapanganController::class, 'import'])->name('petugas_lapangan.import');
 
     Route::post('/import-petugas-entry', [PetugasEntryController::class, 'import'])->name('petugas_entry.import');
@@ -34,6 +38,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/import-data-dssls', [DataDsslsController::class, 'import'])->name('data_dssls.import');
 
     Route::post('/import-data-dsrt', [DataDsrtController::class, 'import'])->name('data_dsrt.import');
+    Route::post('/spj/simpan', [SpjController::class, 'save'])->name('spj.save');
+    Route::post('/spj/pdf', [SpjController::class, 'pdf'])->name('spj.pdf');
 
     // Toggle Ceklis Routes
     Route::post('/data-dssls/toggle-ceklis', [DataDsslsController::class, 'toggleCeklis'])->name('data_dssls.toggle_ceklis');
