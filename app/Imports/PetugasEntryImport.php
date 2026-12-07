@@ -45,6 +45,7 @@ class PetugasEntryImport implements ToModel, WithHeadingRow, WithValidation
             'nama_petugas' => $this->getValue($row, ['nama_petugas']),
             'email' => $this->getValue($row, ['email']),
             'no_hp' => $this->getValue($row, ['no_hp']),
+            'rekening' => $this->getValue($row, ['rekening']),
             'status' => $this->getValue($row, ['status']),
         ]);
     }

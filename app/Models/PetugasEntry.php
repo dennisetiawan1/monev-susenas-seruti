@@ -22,6 +22,7 @@ class PetugasEntry extends Model
         'nama_petugas',
         'email',
         'no_hp',
+        'rekening',
         'status',
     ];
 }

@@ -323,6 +323,7 @@
             $('#edit-entry-nama').val(item.nama_petugas);
             $('#edit-entry-email').val(item.email);
             $('#edit-entry-hp').val(item.no_hp);
+            $('#edit-entry-rekening').val(item.rekening || '');
 
             $modal.removeClass('hidden').css('display', 'flex').hide().fadeIn(200);
         };
@@ -661,6 +662,9 @@
                 render: renderPlainText
             }, {
                 data: 'no_hp',
+                render: renderPlainText
+            }, {
+                data: 'rekening',
                 render: renderPlainText
             }, {
                 data: 'status',

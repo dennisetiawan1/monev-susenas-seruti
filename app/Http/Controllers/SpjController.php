@@ -142,7 +142,7 @@ class SpjController extends Controller
                 'nama'     => $p->nama_petugas,
                 'gol'      => $this->statusLabel($p->status),
                 'vol'      => (int) ($counts[$p->kode_petugas] ?? 0),
-                'rekening' => $p->getAttribute('nomor_rekening'),
+                'rekening' => $p->getAttribute('rekening'),
             ])
             ->values();
     }

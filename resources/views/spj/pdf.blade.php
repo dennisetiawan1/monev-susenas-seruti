@@ -44,18 +44,18 @@
                 <tr>
                     <td class="c">{{ $i + 1 }}</td>
                     <td>{{ $r['nama'] }}</td>
-                    <td>{{ $r['gol'] }}</td>
-                    <td>{{ $s['bertugas_sebagai'] }}</td>
+                    <td class="c">{{ $r['gol'] }}</td>
+                    <td class="c">{{ $s['bertugas_sebagai'] }}</td>
                     <td class="c">{{ $r['vol'] }}</td>
                     <td class="r">{{ $fmt($upah) }}</td>
                     <td class="r">{{ $fmt($r['bruto']) }}</td>
                     <td class="r">{{ $r['pph'] ? $fmt($r['pph']) : '-' }}</td>
                     <td class="r">{{ $fmt($r['bersih']) }}</td>
-                    <td>{{ $r['rekening'] ?: '-' }}</td>
+                    <td class="c">{{ $r['rekening'] ?: '-' }}</td>
                 </tr>
             @endforeach
             <tr>
-                <td colspan="4" class="r"><b>Jumlah</b></td>
+                <td colspan="4" class="c"><b>Jumlah</b></td>
                 <td class="c"><b>{{ $fmt($total['vol']) }}</b></td>
                 <td></td>
                 <td class="r"><b>{{ $fmt($total['bruto']) }}</b></td>

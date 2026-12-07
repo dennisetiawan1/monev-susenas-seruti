@@ -467,7 +467,8 @@ class DashboardController extends Controller
             4 => 'nama_petugas',
             5 => 'email',
             6 => 'no_hp',
-            7 => 'status',
+            7 => 'rekening',
+            8 => 'status',
         ];
 
         $recordsTotal = PetugasEntry::count();
@@ -482,6 +483,7 @@ class DashboardController extends Controller
                     ->orWhere('nama_petugas', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
                     ->orWhere('no_hp', 'like', "%{$search}%")
+                    ->orWhere('rekening', 'like', "%{$search}%")
                     ->orWhere('status', 'like', "%{$search}%");
             });
         }
@@ -497,7 +499,7 @@ class DashboardController extends Controller
         }
 
         $data = $filteredQuery
-            ->select(['kode_petugas', 'provinsi', 'kabupaten', 'nama_petugas', 'email', 'no_hp', 'status'])
+            ->select(['kode_petugas', 'provinsi', 'kabupaten', 'nama_petugas', 'email', 'no_hp', 'rekening', 'status'])
             ->orderBy($orderColumn, $orderDirection)
             ->get();
 

@@ -8,6 +8,7 @@
     <td>{{ $pe->kabupaten }}</td>
     <td class="font-medium">{{ $pe->nama_petugas }}</td>
     <td>{{ $pe->email }}</td>
+    <td>{{ $pe->rekening ?? '-' }}</td>
     <td>{{ $pe->no_hp }}</td>
 </tr>
 @endforeach

@@ -137,8 +137,8 @@
                 <td class="r">{{ $fmt($total['bersih']) }}</td>
                 <td></td>
             </tr>
-            <tr>
-                <td colspan="3" class="r"><b>Jumlah</b></td>
+            <tr>    
+                <td colspan="3" class="c"><b>Jumlah</b></td>
                 <td class="r"><b>{{ $fmt($total['bruto']) }}</b></td>
                 <td class="r">{{ $total['pph'] ? $fmt($total['pph']) : '' }}</td>
                 <td class="r"><b>{{ $fmt($total['bersih']) }}</b></td>

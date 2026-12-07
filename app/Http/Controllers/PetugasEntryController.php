@@ -54,6 +54,7 @@ class PetugasEntryController extends Controller
             'nama_petugas' => 'required|string',
             'email'        => 'required|email|unique:petugas_entries,email',
             'no_hp'        => 'required|string',
+            'rekening' => 'nullable|string|max:50',
         ], [
             'kode_petugas.required' => 'Kode petugas wajib diisi.',
             'kode_petugas.unique'   => 'Kode petugas sudah digunakan.',
@@ -62,6 +63,7 @@ class PetugasEntryController extends Controller
             'email.email'           => 'Format email tidak valid.',
             'email.unique'          => 'Email sudah digunakan.',
             'no_hp.required'        => 'Nomor HP wajib diisi.',
+            'rekening.max'          => 'Rekening tidak boleh lebih dari 50 karakter.',
         ]);
 
         PetugasEntry::create([
@@ -71,6 +73,7 @@ class PetugasEntryController extends Controller
             'nama_petugas' => $request->nama_petugas,
             'email'        => $request->email,
             'no_hp'        => $request->no_hp,
+            'rekening'     => $request->rekening,
             'status'       => 'Mitra',
         ]);
 
@@ -120,7 +123,7 @@ class PetugasEntryController extends Controller
             'no_hp.required'        => 'Nomor HP wajib diisi.',
         ]);
 
-        $petugas->update($request->only('nama_petugas', 'email', 'no_hp'));
+        $petugas->update($request->only('nama_petugas', 'email', 'no_hp', 'rekening'));
 
         Cache::forget('dashboard_petugas_options');
         Cache::forget('count_petugas_entry');
